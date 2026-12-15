@@ -2,7 +2,11 @@
 __pycache__/
 *.py[codz]
 *$py.class
-
+.DS_Store
+.vscode/
+research/kidney_disease.zip
+__pycache__/
+.ipynb_checkpoints/
 # C extensions
 *.so
 
