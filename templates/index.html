@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kidney Disease Classification</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 28px 15px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin-bottom: 8px;
+            color: #172554;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .upload-area {
+            border: 2px dashed #94a3b8;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            background: #f8fafc;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 12px;
+            color: #334155;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview-box {
+            margin-top: 20px;
+            min-height: 260px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+
+        #preview {
+            display: none;
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        #placeholder {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .result-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            background: #f8fafc;
+            min-height: 260px;
+        }
+
+        .result-box h3 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            color: #94a3b8;
+            padding-top: 65px;
+            line-height: 1.6;
+        }
+
+        .result-item {
+            margin-bottom: 18px;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .result-value {
+            font-size: 23px;
+            font-weight: bold;
+            color: #172554;
+        }
+
+        .confidence-track {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 9px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            width: 0%;
+            background: #059669;
+            transition: width 0.5s;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .error {
+            display: block;
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .success {
+            display: block;
+            color: #065f46;
+            background: #d1fae5;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .disclaimer {
+            margin-top: 22px;
+            padding: 14px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .main-card {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Kidney Disease Classification</h1>
+    <p>Deep Learning Based CT Scan Image Classification</p>
+</header>
+
+<div class="container">
+
+    <div class="main-card">
+
+        <h2 class="section-title">Upload Kidney CT Scan</h2>
+
+        <p class="description">
+            Upload a kidney CT scan image to receive a model prediction.
+            The classification model supports four categories.
+        </p>
+
+        <div class="content">
+
+            <!-- IMAGE UPLOAD SECTION -->
+
+            <div>
+
+                <div class="upload-area">
+
+                    <h3>Select CT Scan Image</h3>
+
+                    <p>Choose a JPG, JPEG or PNG image.</p>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept="image/png,image/jpeg,image/jpg"
+                    >
+
+                    <button
+                        class="btn btn-primary"
+                        id="uploadButton"
+                        type="button"
+                    >
+                        Choose Image
+                    </button>
+
+                </div>
+
+                <div class="preview-box">
+
+                    <p id="placeholder">
+                        Image preview will appear here
+                    </p>
+
+                    <img id="preview" alt="Selected kidney CT scan">
+
+                </div>
+
+                <div class="actions">
+
+                    <button
+                        class="btn btn-success"
+                        id="predictButton"
+                        type="button"
+                        disabled
+                    >
+                        Predict
+                    </button>
+
+                    <button
+                        class="btn btn-secondary"
+                        id="resetButton"
+                        type="button"
+                    >
+                        Reset
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PREDICTION RESULT SECTION -->
+
+            <div class="result-box">
+
+                <h3>Prediction Results</h3>
+
+                <div id="resultPlaceholder" class="result-placeholder">
+                    Upload an image and click Predict
+                    to see the classification result.
+                </div>
+
+                <div id="resultContent" hidden>
+
+                    <div class="result-item">
+
+                        <div class="result-label">
+                            Predicted Category
+                        </div>
+
+                        <div class="result-value" id="predictedClass">
+                            --
+                        </div>
+
+                    </div>
+
+                    <div class="result-item">
+
+                        <div class="result-label">
+                            Prediction Confidence
+                        </div>
+
+                        <div class="result-value" id="confidenceValue">
+                            --
+                        </div>
+
+                        <div class="confidence-track">
+                            <div
+                                class="confidence-fill"
+                                id="confidenceBar"
+                            ></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="statusMessage" class="status"></div>
+
+                <div id="loading" class="loading">
+                    <span class="spinner"></span>
+                    Analyzing CT scan...
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="disclaimer">
+            <strong>Medical Disclaimer:</strong>
+            This application is an educational deep learning project.
+            Its predictions are not a medical diagnosis and must not
+            replace professional medical evaluation.
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    Kidney Disease Classification | Deep Learning Project
+</footer>
+
+
+<script>
+
+    // ==========================================
+    // API CONFIGURATION
+    // ==========================================
+
+    // Change this URL to your deployed API when ready.
+    const API_URL = "/predict";
+
+
+    // ==========================================
+    // HTML ELEMENTS
+    // ==========================================
+
+    const fileInput = document.getElementById("fileInput");
+    const uploadButton = document.getElementById("uploadButton");
+    const predictButton = document.getElementById("predictButton");
+    const resetButton = document.getElementById("resetButton");
+
+    const preview = document.getElementById("preview");
+    const placeholder = document.getElementById("placeholder");
+
+    const loading = document.getElementById("loading");
+    const statusMessage = document.getElementById("statusMessage");
+
+    const resultPlaceholder = document.getElementById("resultPlaceholder");
+    const resultContent = document.getElementById("resultContent");
+
+    const predictedClass = document.getElementById("predictedClass");
+    const confidenceValue = document.getElementById("confidenceValue");
+    const confidenceBar = document.getElementById("confidenceBar");
+
+
+    let selectedFile = null;
+
+
+    // ==========================================
+    // IMAGE UPLOAD
+    // ==========================================
+
+    uploadButton.addEventListener("click", function () {
+        fileInput.click();
+    });
+
+
+    fileInput.addEventListener("change", function () {
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            showStatus("Please upload a JPG, JPEG or PNG image.", "error");
+            fileInput.value = "";
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            showStatus("Image size must be less than 10 MB.", "error");
+            fileInput.value = "";
+            return;
+        }
+
+        selectedFile = file;
+
+        const imageURL = URL.createObjectURL(file);
+
+        preview.src = imageURL;
+        preview.style.display = "block";
+
+        placeholder.style.display = "none";
+
+        predictButton.disabled = false;
+
+        clearResult();
+        hideStatus();
+
+    });
+
+
+    // ==========================================
+    // PREDICTION REQUEST
+    // ==========================================
+
+    predictButton.addEventListener("click", async function () {
+
+        if (!selectedFile) {
+            showStatus("Please select an image first.", "error");
+            return;
+        }
+
+        setLoading(true);
+        hideStatus();
+        clearResult();
+
+        try {
+
+            const base64Image = await convertToBase64(selectedFile);
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    image: base64Image
+                })
+
+            });
+
+
+            if (!response.ok) {
+
+                const errorText = await response.text();
+
+                throw new Error(
+                    `API error (${response.status}): ${errorText}`
+                );
+
+            }
+
+
+            const result = await response.json();
+
+            displayResult(result);
+
+            showStatus("Prediction completed successfully.", "success");
+
+        }
+
+        catch (error) {
+
+            console.error("Prediction error:", error);
+
+            showStatus(
+                "Prediction failed: " + error.message,
+                "error"
+            );
+
+        }
+
+        finally {
+
+            setLoading(false);
+
+        }
+
+    });
+
+
+    // ==========================================
+    // CONVERT IMAGE TO BASE64
+    // ==========================================
+
+    function convertToBase64(file) {
+
+        return new Promise((resolve, reject) => {
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+
+                const base64 = reader.result.split(",")[1];
+
+                resolve(base64);
+
+            };
+
+            reader.onerror = function () {
+
+                reject(new Error("Unable to read the selected image."));
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // DISPLAY PREDICTION
+    // ==========================================
+
+    function displayResult(result) {
+
+        // Expected API response:
+        // {
+        //   "predicted_class": "Cyst",
+        //   "confidence": 0.97
+        // }
+
+        const prediction =
+            result.predicted_class ??
+            result.prediction ??
+            result.class_name ??
+            result.class;
+
+        if (typeof prediction !== "string") {
+            throw new Error(
+                "Unexpected API response: predicted class is missing."
+            );
+        }
+
+        const validClasses = [
+            "Cyst",
+            "Normal",
+            "Stone",
+            "Tumor"
+        ];
+
+        if (!validClasses.includes(prediction)) {
+            throw new Error(
+                "API returned an unknown class: " + prediction
+            );
+        }
+
+        let confidence =
+            result.confidence ??
+            result.probability;
+
+        if (typeof confidence !== "number" || !Number.isFinite(confidence)) {
+            throw new Error(
+                "API response is missing a valid numeric confidence."
+            );
+        }
+
+        // Accept either 0-1 or 0-100 confidence.
+        if (confidence <= 1) {
+            confidence = confidence * 100;
+        }
+
+        confidence = Math.max(0, Math.min(100, confidence));
+
+        predictedClass.textContent = prediction;
+
+        confidenceValue.textContent =
+            confidence.toFixed(2) + "%";
+
+        confidenceBar.style.width =
+            confidence + "%";
+
+        resultPlaceholder.hidden = true;
+        resultContent.hidden = false;
+
+    }
+
+
+    // ==========================================
+    // RESET
+    // ==========================================
+
+    resetButton.addEventListener("click", function () {
+
+        if (preview.src.startsWith("blob:")) {
+            URL.revokeObjectURL(preview.src);
+        }
+
+        fileInput.value = "";
+
+        selectedFile = null;
+
+        preview.src = "";
+        preview.style.display = "none";
+
+        placeholder.style.display = "block";
+
+        predictButton.disabled = true;
+
+        clearResult();
+        hideStatus();
+
+    });
+
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+
+    function setLoading(isLoading) {
+
+        loading.style.display = isLoading ? "block" : "none";
+
+        predictButton.disabled = isLoading || !selectedFile;
+
+        uploadButton.disabled = isLoading;
+
+        resetButton.disabled = isLoading;
+
+    }
+
+
+    function showStatus(message, type) {
+
+        statusMessage.textContent = message;
+
+        statusMessage.className = "status " + type;
+
+    }
+
+
+    function hideStatus() {
+
+        statusMessage.textContent = "";
+
+        statusMessage.className = "status";
+
+    }
+
+
+    function clearResult() {
+
+        predictedClass.textContent = "--";
+
+        confidenceValue.textContent = "--";
+
+        confidenceBar.style.width = "0%";
+
+        resultContent.hidden = true;
+
+        resultPlaceholder.hidden = false;
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 
+
 import os
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from cnnClassifier.entity.config_entity import (
 
 
 class ConfigurationManager:
+
     def __init__(
         self,
         config_filepath=CONFIG_FILE_PATH,
@@ -24,6 +26,7 @@ class ConfigurationManager:
         create_directories([self.config.artifacts_root])
 
     def get_data_ingestion_config(self) -> DataIngestionConfig:
+
         config = self.config.data_ingestion
 
         create_directories([config.root_dir])
@@ -36,6 +39,7 @@ class ConfigurationManager:
         )
 
     def get_prepare_base_model_config(self) -> PrepareBaseModelConfig:
+
         config = self.config.prepare_base_model
 
         create_directories([config.root_dir])
@@ -52,12 +56,15 @@ class ConfigurationManager:
         )
 
     def get_training_config(self) -> TrainingConfig:
+
         training = self.config.training
         prepare_base_model = self.config.prepare_base_model
         params = self.params
 
+        # Correct nested dataset directory
         training_data = (
             Path(self.config.data_ingestion.unzip_dir)
+            / "CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone"
             / "CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone"
         )
 
@@ -84,12 +91,21 @@ class ConfigurationManager:
         return training_config
 
     def get_evaluation_config(self) -> EvaluationConfig:
+
+        dataset_path = (
+            Path(self.config.data_ingestion.unzip_dir)
+            / "CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone"
+            / "CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone"
+        )
+
+        if not dataset_path.is_dir():
+            raise FileNotFoundError(
+                f"Evaluation dataset directory not found: {dataset_path}"
+            )
+
         eval_config = EvaluationConfig(
             path_of_model="artifacts/training/model.h5",
-            training_data=(
-                "artifacts/data_ingestion/"
-                "CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone"
-            ),
+            training_data=str(dataset_path),
             mlflow_uri=(
                 "https://dagshub.com/entbappy/"
                 "Kidney-Disease-Classification-MLflow-DVC.mlflow"
@@ -100,5 +116,3 @@ class ConfigurationManager:
         )
 
         return eval_config
-
-        
