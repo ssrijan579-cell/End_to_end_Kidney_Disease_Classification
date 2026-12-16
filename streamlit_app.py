@@ -221,7 +221,7 @@ with left_column:
         st.image(
             image,
             caption="Uploaded Kidney CT Image",
-            width="stretch"
+            use_container_width=True
         )
 
 
@@ -234,7 +234,7 @@ with right_column:
         if st.button(
             "Predict Kidney Condition",
             type="primary",
-            width="stretch"
+            use_container_width=True
         ):
 
             try:

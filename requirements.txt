@@ -1,5 +1,6 @@
-streamlit==1.65.0
+streamlit==1.40.2
 tensorflow==2.12.0
 numpy==1.23.5
 Pillow
-protobuf>=3.20.3,<5
+protobuf==4.25.3
+typing-extensions==4.5.0
