@@ -1,6 +1,9 @@
+
 streamlit==1.40.2
 tensorflow==2.12.0
 numpy==1.23.5
 Pillow
 protobuf==4.25.3
 typing-extensions==4.5.0
+altair==5.4.1
+pyarrow==17.0.0
